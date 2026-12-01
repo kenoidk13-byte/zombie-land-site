@@ -114,7 +114,7 @@ h1,.section-title,.studio-col h4{animation:title-wobble 9s ease-in-out infinite}
 
 /* 3D hero head */
 .head3d{position:absolute;right:calc(4vw - 80px);top:-180px;width:min(89vw,1138px);height:min(89vw,1138px);z-index:1;pointer-events:none;opacity:1}
-.head3d canvas{width:100% !important;height:100% !important;display:block;filter:contrast(1.38) saturate(1.18) brightness(.68)}
+.head3d canvas{width:100% !important;height:100% !important;display:block;filter:contrast(1.15) saturate(.75) brightness(.55)}
 
 /* Sections */
 .work,.studio,.quote,.contact{max-width:1440px;margin:0 auto;padding:120px 40px}

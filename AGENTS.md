@@ -8,7 +8,7 @@
 - Fonts: Inter 400–900 + IBM Plex Mono 400/500, from Google Fonts.
 - Theme is hard-locked dark (`<html data-theme="dark">`); the toggle was removed from `app.js`.
 - Photos are all 768×1376 (vertical). `images/hero-background.webp` is 2000×1117.
-- Cache-busting: `style.css?v=86`, `app.js?v=42`, `favicon.svg?v=1`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`.
+- Cache-busting: `style.css?v=87`, `app.js?v=42`, `favicon.svg?v=1`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`.
   Bump the `?v=` number in `index.html` whenever the file behind it changes, otherwise returning visitors keep the stale copy. Bump `app.js` too if you edited JS, not just the CSS.
   **Always `grep` the current `?v=` value before writing the `sed` pattern.** A chain of `sed 's|v=74|v=75|'` commands silently no-opped because `index.html` was still on `v=71`, and `sed -i ''` prints nothing on a miss, so it looked like it worked. Verify afterwards with `grep -on 'style\.css?v=[0-9]*' index.html` and by curling the served file and grepping for the new rule.
 - The film-grain overlay (`.grain`) uses `inset:-5%`, **not** `-100%`. `grainShift` offsets by up to 3%, and `translate()` percentages resolve against the element's own box, so a 110% box still covers the seam. It was originally `-100%`, which made the composited layer 9× the viewport area (4320×2700 = 44.5 MB of layer texture, and 178 MB on a 2× Retina display) — that was the main cause of janky scrolling. Measured `-5%` at 1584×990 = 1.21× the viewport and 23.9 MB on Retina, i.e. 7.4× less, with the same visual result. Never raise that `inset` without re-measuring.
@@ -43,7 +43,7 @@ Re-derive these line numbers with `grep -n "^@media" style.css` — they drift o
   - The **desktop** rule is untouched: landscape asset, three layers, `cover,cover,cover`, `center top`. Do not change it.
   - **The user is emphatic that "desktop" means desktop only.** When a change is requested for 821px+, it goes in a `min-width:821px` block; the base rule and every `max-width` rule stay untouched. I got this wrong several times by styling the hero on mobile unasked. Note `filter` is inherited by narrower widths from the base rule, so desktop-only styling must be scoped in a `min-width` block, never added to the base declaration.
 - 3D head (`.head3d`): `right:calc(4vw - 80px)`, `top:-180px`, `width/height:min(89vw,1138px)`, `z-index:1`, `pointer-events:none`.
-  - Canvas: forced to 100%/100%, `filter:grayscale(1) contrast(1.8) brightness(.92)`.
+  - Canvas: forced to 100%/100%, `filter:contrast(1.15) saturate(.75) brightness(.55)`. The head is kept opaque (`opacity:1`); muting is done with the filter only (saturation/brightness/contrast lowered 01.12.2026).
 - Head content is scaled to fit the camera: `fitHead()` uses fov 35, `camera.position.z = 6`, and `scale = (visibleH * 0.82) / maxDim`, then recentres the bounding box. Bounds are computed once and cached in `headFitBounds`.
 - Head reacts to mouse: `targetRot.y = nx*0.6`, `targetRot.x = ny*0.4`, lerped at 0.06 per frame. Runs on all devices (no touch gate); paused by `IntersectionObserver` with `rootMargin:"200px 0px"`.
 - Parallax IS active on desktop: `hero-content` → `translateY(y*0.18)`, `head3d` → `translateY(y*-0.12)`, plus every `[data-parallax]` element (the quote block, `data-parallax="0.18"`). rAF-throttled on scroll, re-measured on resize.
