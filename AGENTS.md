@@ -8,7 +8,8 @@
 - Fonts: Inter 400–900 + IBM Plex Mono 400/500, from Google Fonts.
 - Theme is hard-locked dark (`<html data-theme="dark">`); the toggle was removed from `app.js`.
 - Photos are all 768×1376 (vertical). `images/hero-background.webp` is 2000×1117.
-- Cache-busting: `style.css?v=88`, `app.js?v=42`, `favicon.svg?v=1`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`.
+- Cache-busting: `style.css?v=88`, `app.js?v=42`, `favicon.ico?v=1`, `favicon.png?v=1`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`.
+- Favicon (02.12.2026): `favicon.ico` (16/32/48/64) and `favicon.png` (256, Apple touch icon) were generated from `~/Desktop/20261201_104037_0_UTC_0-Photoroom.png` — a cut-out of the hero head on a dark rounded square. The old `favicon.svg` is left in place but no longer linked.
   Bump the `?v=` number in `index.html` whenever the file behind it changes, otherwise returning visitors keep the stale copy. Bump `app.js` too if you edited JS, not just the CSS.
   **Always `grep` the current `?v=` value before writing the `sed` pattern.** A chain of `sed 's|v=74|v=75|'` commands silently no-opped because `index.html` was still on `v=71`, and `sed -i ''` prints nothing on a miss, so it looked like it worked. Verify afterwards with `grep -on 'style\.css?v=[0-9]*' index.html` and by curling the served file and grepping for the new rule.
 - The film-grain overlay (`.grain`) uses `inset:-5%`, **not** `-100%`. `grainShift` offsets by up to 3%, and `translate()` percentages resolve against the element's own box, so a 110% box still covers the seam. It was originally `-100%`, which made the composited layer 9× the viewport area (4320×2700 = 44.5 MB of layer texture, and 178 MB on a 2× Retina display) — that was the main cause of janky scrolling. Measured `-5%` at 1584×990 = 1.21× the viewport and 23.9 MB on Retina, i.e. 7.4× less, with the same visual result. Never raise that `inset` without re-measuring.
