@@ -74,8 +74,7 @@
     a.className = 'card edit-card';
     a.href = '#work';
     a.innerHTML = `
-      <img src="${srcOf(i)}" alt="${titles[i]}" loading="lazy" />
-      <span class="edit-card-num">${titles[i]}</span>
+      <img src="${srcOf(i)}" alt="Zombie ${i + 1}" loading="lazy" />
     `;
     grid.appendChild(a);
     gallery.push({ src: srcOf(i), alt: titles[i] });

@@ -135,8 +135,7 @@ h1,.section-title,.studio-col h4{animation:title-wobble 9s ease-in-out infinite}
 .edit-card:hover{box-shadow:0 12px 40px rgba(0,0,0,.5)}
 .edit-card img{width:100%;height:100%;object-fit:contain;object-position:center;display:block;filter:grayscale(1) contrast(1.12) brightness(1.02);transition:transform .8s cubic-bezier(.22,1,.36,1),filter .6s}
 .edit-card:hover img{transform:scale(1.03);filter:grayscale(1) contrast(1.06) brightness(1.06)}
-.edit-card-num{position:absolute;bottom:12px;left:14px;right:14px;font-family:var(--mono);font-size:.68rem;letter-spacing:.22em;text-transform:uppercase;color:#fff;z-index:5;background:rgba(0,0,0,.4);padding:6px 10px;opacity:0;transform:translateY(8px);transition:opacity .4s,transform .4s}
-.edit-card:hover .edit-card-num{opacity:1;transform:none}
+
 /* Hover distortion on cards */
 .card-effect{position:absolute;inset:0;width:100%;height:100%;opacity:0;pointer-events:none;z-index:4;transition:opacity .28s ease}
 /* Forever dripping blood — ambient background layer (behind content) */

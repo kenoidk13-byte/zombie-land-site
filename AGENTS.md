@@ -8,7 +8,7 @@
 - Fonts: Inter 400–900 + IBM Plex Mono 400/500, from Google Fonts.
 - Theme is hard-locked dark (`<html data-theme="dark">`); the toggle was removed from `app.js`.
 - Photos are all 768×1376 (vertical). `images/hero-background.webp` is 2000×1117.
-- Cache-busting: `style.css?v=88`, `app.js?v=43`, `favicon.ico?v=1`, `favicon.png?v=1`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`.
+- Cache-busting: `style.css?v=89`, `app.js?v=44`, `favicon.ico?v=1`, `favicon.png?v=1`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`.
 - Favicon (02.12.2026): `favicon.ico` (16/32/48/64) and `favicon.png` (256, Apple touch icon) were generated from `~/Desktop/20261201_104037_0_UTC_0-Photoroom.png` — a cut-out of the hero head on a dark rounded square. The old `favicon.svg` is left in place but no longer linked.
   Bump the `?v=` number in `index.html` whenever the file behind it changes, otherwise returning visitors keep the stale copy. Bump `app.js` too if you edited JS, not just the CSS.
   **Always `grep` the current `?v=` value before writing the `sed` pattern.** A chain of `sed 's|v=74|v=75|'` commands silently no-opped because `index.html` was still on `v=71`, and `sed -i ''` prints nothing on a miss, so it looked like it worked. Verify afterwards with `grep -on 'style\.css?v=[0-9]*' index.html` and by curling the served file and grepping for the new rule.
@@ -49,7 +49,7 @@ Re-derive these line numbers with `grep -n "^@media" style.css` — they drift o
 - Head reacts to mouse: `targetRot.y = nx*0.6`, `targetRot.x = ny*0.4`, lerped at 0.06 per frame. Runs on all devices (no touch gate); paused by `IntersectionObserver` with `rootMargin:"200px 0px"`.
 - Parallax IS active on desktop: `hero-content` → `translateY(y*0.18)`, `head3d` → `translateY(y*-0.12)`, plus every `[data-parallax]` element (the quote block, `data-parallax="0.18"`). rAF-throttled on scroll, re-measured on resize.
 - Nav: fixed, `padding:22px 40px`, white text, transparent. `.nav.scrolled` (past 20px) → `rgba(10,10,12,.12)` + `blur(6px)`. Links absolutely centred, gap 34px, mono `.68rem` / `.28em` letter-spacing. Sound button is a 40×40 circle pushed right by `margin-left:auto`. Hamburger is `display:none`.
-- Gallery: `.edit-grid` = 3 equal columns, `gap:14px`, `aspect-ratio:768/1376`, images `object-fit:contain`, `filter:grayscale(1) contrast(1.12) brightness(1.02)` → on hover `scale(1.03)` + `contrast(1.06) brightness(1.06)`. Caption `.edit-card-num` is hidden (opacity 0, translateY 8px) until hover.
+- Gallery: `.edit-grid` = 3 equal columns, `gap:14px`, `aspect-ratio:768/1376`, images `object-fit:contain`, `filter:grayscale(1) contrast(1.12) brightness(1.02)` → on hover `scale(1.03)` + `contrast(1.06) brightness(1.06)`. No captions: the old `.edit-card-num` hover label was removed 02.12.2026 at the user's request. `titles[]` remains only as lightbox alt text.
 - Hover distortion on cards runs only when `(hover: hover) and (pointer: fine)`. It's a 2D canvas tile-warp: tile ≈ `min(W,H)/dpr/26`, amplitude `sin(π·p) * 0.045`, `DUR = 520ms`, canvas opacity 0→1 on `mouseenter`/`focus`.
 - Sections: `max-width:1440px; margin:0 auto; padding:120px 40px`. `.studio` `margin-top:60px`; `.quote` `margin-top:-80px`; `.studio .section-head` `margin-top:-200px`.
 - Studio: 2-column grid `1.1fr 1fr`, gap 60px. The visual is `position:sticky; top:100px` with `clip-path:inset(0 0 100px 0)`.
