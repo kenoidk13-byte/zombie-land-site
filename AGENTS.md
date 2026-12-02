@@ -8,7 +8,7 @@
 - Fonts: Inter 400–900 + IBM Plex Mono 400/500, from Google Fonts.
 - Theme is hard-locked dark (`<html data-theme="dark">`); the toggle was removed from `app.js`.
 - Photos are all 768×1376 (vertical). `images/hero-background.webp` is 2000×1117.
-- Cache-busting: `style.css?v=88`, `app.js?v=42`, `favicon.ico?v=1`, `favicon.png?v=1`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`.
+- Cache-busting: `style.css?v=88`, `app.js?v=43`, `favicon.ico?v=1`, `favicon.png?v=1`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`.
 - Favicon (02.12.2026): `favicon.ico` (16/32/48/64) and `favicon.png` (256, Apple touch icon) were generated from `~/Desktop/20261201_104037_0_UTC_0-Photoroom.png` — a cut-out of the hero head on a dark rounded square. The old `favicon.svg` is left in place but no longer linked.
   Bump the `?v=` number in `index.html` whenever the file behind it changes, otherwise returning visitors keep the stale copy. Bump `app.js` too if you edited JS, not just the CSS.
   **Always `grep` the current `?v=` value before writing the `sed` pattern.** A chain of `sed 's|v=74|v=75|'` commands silently no-opped because `index.html` was still on `v=71`, and `sed -i ''` prints nothing on a miss, so it looked like it worked. Verify afterwards with `grep -on 'style\.css?v=[0-9]*' index.html` and by curling the served file and grepping for the new rule.
@@ -93,8 +93,8 @@ Re-derive these line numbers with `grep -n "^@media" style.css` — they drift o
 
 ## Content / Behaviour
 
-- Sections: `#top` hero → `#work` (01 / The Horde, 15-card gallery) → `#studio` (02) → quote → `#contact` (03) → footer.
-- 15 cards generated in `app.js` from `IMG_COUNT = 15` + the `titles` array. `srcOf(i)` returns `images/z16.webp` for the last card and `images/z01..z15.webp` otherwise — so `z16` is shared with `.studio-visual`.
+- Sections: `#top` hero → `#work` (01 / The Horde, 21-card gallery) → `#studio` (02) → quote → `#contact` (03) → footer.
+- 21 cards generated in `app.js` from `IMG_COUNT = 21` + the `titles` array. `srcOf(i)` returns `images/z01..z21.webp` directly. `.studio-visual` uses its own `images/studio.webp` (the old `z16`, kept so the gallery can be replaced without changing the studio portrait).
 - Card click opens the lightbox (backdrop click, `×`, or `Escape`); `body` scroll is locked while open.
 - Lightbox paging (all viewports, mobile/tablet and desktop alike):
   - `gallery[]` is built in card-creation order (`app.js`), so the lightbox index matches the grid order exactly.
