@@ -51,15 +51,15 @@
   window.addEventListener('scroll', onScroll, { passive: true });
 
   // Editorial grid — photos of varying sizes
-  const IMG_COUNT = 21;
+  const IMG_COUNT = 24;
   const titles = [
     'Feeding Hour', 'First Bite', 'The Hollow Ones', 'Patient Zero', 'Night of the Dead',
     'Rot & Rebirth', 'The Crawl', 'Empty Streets', 'Last Standing', 'The Bridge',
     'Twilight of the Undead', 'Into the Horde', 'Cold Grave', 'The Return', 'Bright Rot',
     'Bone Parade', 'The Procession', 'Grave Bloom', 'Carnival of Flesh', 'Silent Choir',
-    'Dust & Teeth'
+    'Dust & Teeth', 'Second Death', 'The Watchers', 'Mouth of Night'
   ];
-  const srcOf = (i) => `images/z${String(i + 1).padStart(2, '0')}.webp`;
+  const srcOf = (i) => `images/z${String(i + 1).padStart(2, '0')}.webp?v=2`;
 
   const stage = $('#editStage');
   const grid = document.createElement('div');
