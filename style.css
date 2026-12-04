@@ -118,7 +118,7 @@ h1,.section-title,.studio-col h4{animation:title-wobble 9s ease-in-out infinite}
    and the canvas is only gently desaturated (saturate .7) with a lower exposure so
    the bust sits on the black hero. Do not desaturate further or add a warm tint —
    the user rejected both sepia and full grayscale; the skin tone is the point. */
-.head3d canvas{width:100% !important;height:100% !important;display:block;filter:contrast(1.18) saturate(.7) brightness(.42)}
+.head3d canvas{width:100% !important;height:100% !important;display:block;filter:contrast(1.18) saturate(.7) brightness(.46)}
 
 /* Sections */
 .work,.studio,.quote,.contact{max-width:1440px;margin:0 auto;padding:120px 40px}
