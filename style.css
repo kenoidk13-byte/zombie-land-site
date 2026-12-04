@@ -117,11 +117,11 @@ h1,.section-title,.studio-col h4{animation:title-wobble 9s ease-in-out infinite}
 /* The head keeps the model's own skin colour: the scene uses neutral white lights,
    and the canvas is only gently desaturated with a lower exposure so the bust sits
    on the black hero. On 04.12.2026 the user asked for it "посветлее и слегка убрать
-   коричневое", so brightness went .46 → .52 and saturation .7 → .62 (measured on the
-   rendered head: luma +3 %, saturation 26.0 → 24.4 %, R−B warmth 37.5 → 34.8). Do not
-   go far past this — below ~.58 saturation or above ~.56 brightness it reads grey;
-   a warm tint or a full grayscale is the opposite mistake the user already rejected. */
-.head3d canvas{width:100% !important;height:100% !important;display:block;filter:contrast(1.18) saturate(.62) brightness(.52)}
+   коричневое" (brightness .46 → .52, saturation .7 → .62), then "убери еще коричневый
+   на 25 проц" → saturation .62 → .47 (−25 % chroma, R−B warmth 34.8 → ~26). This is
+   the edge of safe: below ~.44 the skin reads grey, above ~.56 brightness it washes
+   out. A warm tint or a full grayscale is the opposite mistake the user already rejected. */
+.head3d canvas{width:100% !important;height:100% !important;display:block;filter:contrast(1.18) saturate(.47) brightness(.52)}
 
 /* Sections */
 .work,.studio,.quote,.contact{max-width:1440px;margin:0 auto;padding:120px 40px}
