@@ -299,7 +299,8 @@ blockquote .blood{color:var(--blood)}
   /* The bleed means the photo now sits under the section content, and a positioned z-index:0
      pseudo-element paints over static in-flow text. Lift .work so the headings stay readable. */
   .work{position:relative;z-index:1}
-  .head3d{display:block;right:auto;left:50%;top:calc(8vh - 120px);transform:translateX(-50%);width:min(72vw,620px);height:min(72vw,620px);opacity:1;pointer-events:none}
+  /* The 3D head is desktop-only: it is hidden on tablet and phone widths. */
+  .head3d{display:none}
 
   .work{padding:80px 24px}
   .contact{padding:44px 24px 80px}
@@ -378,7 +379,6 @@ blockquote .blood{color:var(--blood)}
 }
 
 @media (max-width:399px){
-  .head3d{display:none}
   .work{position:relative;z-index:1}
   /* No `.hero::before` override here any more. This block used to carry its own lighter values
      (55% black, 60% fade stop, `260% auto` zoom, `bottom:-47px`) tuned for the old landscape

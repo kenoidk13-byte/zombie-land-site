@@ -11,7 +11,7 @@
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=IBM+Plex+Mono:wght@400;500&display=swap" rel="stylesheet" />
-<link rel="stylesheet" href="style.css?v=103" />
+<link rel="stylesheet" href="style.css?v=104" />
 </head>
 <body>
 
@@ -148,8 +148,9 @@
     document.write('<script src="head3d.data.js?v=2"><\/script>');
   }
 </script>
-<!-- The head is hidden by CSS below 400px, so small phones skip three.js and the
-     model entirely; it loads lazily if the viewport later grows past 399px. -->
+<!-- The head is desktop-only (hidden by CSS at 820px and below), so tablets and
+     phones skip three.js and the model entirely; it loads lazily if the viewport
+     later grows past 820px. -->
 <script>
   (function () {
     var loaded = false;
@@ -160,10 +161,10 @@
       s.src = 'head3d.bundle.js?v=8';
       document.body.appendChild(s);
     }
-    if (window.innerWidth > 399) {
+    if (window.innerWidth > 820) {
       loadHead();
     } else if (window.matchMedia) {
-      var mq = window.matchMedia('(min-width: 400px)');
+      var mq = window.matchMedia('(min-width: 821px)');
       var onChange = function () {
         if (mq.matches) {
           mq.removeEventListener('change', onChange);

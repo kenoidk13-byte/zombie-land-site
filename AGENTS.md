@@ -7,7 +7,7 @@
 - `head-zombie.glb` (4.26 MB, glTF 2.0, meshopt-compressed + quantised geometry, 240k tris, 2048² base-colour, 2048² normal, 512² metallic-roughness) is the hero head.
 - **The head model is inlined only for `file://`.** `head3d.data.js` (5.68 MB) is `window.__HEAD_GLB_BASE64="…"` and `initHead()` decodes it with `atob` → `GLTFLoader.parse()`. Over http(s) that script is **not** loaded: `index.html` writes it in conditionally on `location.protocol === 'file:'`, and the bundle falls back to `fetch('head-zombie.glb?v=2')` (4.26 MB binary, same model, same textures — 24 % smaller than the base64 copy). This is the current weight fix: web visitors download 4.26 MB instead of 5.4 MB. `head-zombie.glb` is now committed so the fallback works on GitHub Pages.
   - **Why file:// still needs the inline path:** the user opens `index.html` straight from Finder, and Chrome blocks `fetch()` of a local `.glb` (`blocked by CORS policy … protocol schemes: chrome, chrome-extension, …, http, https`). The page then logs `head3d load error TypeError: Failed to fetch` and renders **no head at all**. Never remove the inline path for `file://`.
-- **The 3D head is not loaded at all below 400px.** CSS hides `.head3d` there, so `index.html` appends `head3d.bundle.js` dynamically only when `innerWidth > 399`; a `matchMedia('(min-width: 400px)')` listener loads it if the viewport later grows. Saves 562 KB of three.js + the model on small phones.
+- **The 3D head is desktop-only and is not loaded at all at 820px and below.** CSS hides `.head3d` in the `max-width:820px` block, and `index.html` appends `head3d.bundle.js` dynamically only when `innerWidth > 820`; a `matchMedia('(min-width: 821px)')` listener loads it if the viewport later grows. Tablets and phones skip 562 KB of three.js plus the model entirely. This is the restored pre-`d62809e` behaviour: the head used to be hidden on tablet/phone and the user asked on 04.12.2026 to have it that way again ("голова была только до разрешения планшетов, меньше него головы вообще не было").
 - How the 4.26 MB asset was produced from the 73 MB source `~/Downloads/20261204175647_468c531b.glb` (2.0M tris, 3 × 4096² JPEG, `pygltflib` export). Repeat only when the model must be regenerated:
   1. `npx --yes gltfpack -i <source>.glb -o packed.glb -cc -si 0.12` → 13.95 MB (geometry decimated to 239,778 tris / 216,488 verts, `EXT_meshopt_compression` + `KHR_mesh_quantization`; textures untouched).
      - **`-si 0.12` is the sweet spot, verified 04.12.2026**: page-level detail (mean |Laplacian| over the head mask at 1440×900) was 9.96 for the full 2.0M mesh, 7.77 at `-si 0.5`, 6.70 at `-si 0.25`, 6.68 at `-si 0.12` — i.e. everything from 240k tris up is visually identical, and 500k/1M only cost bandwidth. At `-si 1` (2M tris, 73 MB) the model is unusable in the browser.
@@ -20,7 +20,7 @@
 - Fonts: Inter 400–900 + IBM Plex Mono 400/500, from Google Fonts.
 - Theme is hard-locked dark (`<html data-theme="dark">`); the toggle was removed from `app.js`.
 - Photos are all 768×1376 (vertical), WebP `-q 76 -sharp_yuv -m 6` (~114 KB each, PSNR 40–42 dB vs the 1440×2880 originals). `images/hero-background.webp` is 2000×1117.
-- Cache-busting: `style.css?v=103`, `app.js?v=47`, `favicon.ico?v=2`, `favicon.png?v=2`, `head3d.data.js?v=2`, `head3d.bundle.js?v=8`, `head-zombie.glb?v=2`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`, gallery photos `images/z01..z24.webp?v=2` (version baked into `srcOf()` in `app.js`, so the lightbox and the grid always share the same URL).
+- Cache-busting: `style.css?v=104`, `app.js?v=47`, `favicon.ico?v=2`, `favicon.png?v=2`, `head3d.data.js?v=2`, `head3d.bundle.js?v=8`, `head-zombie.glb?v=2`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`, gallery photos `images/z01..z24.webp?v=2` (version baked into `srcOf()` in `app.js`, so the lightbox and the grid always share the same URL).
 - Favicon (04.12.2026): regenerated from `~/Desktop/20261204_093357_UTC_0-Photoroom copy.png` (1195×1195 transparent cut-out). Recipe: cover-fit the cut-out into a 1024² square over `#0d0d10`, mask with a rounded rect of radius `47/256` (same radius as before), then downscale to `favicon.png` (256) and build `favicon.ico` (16/32/48/64) from the same master. `favicon.svg` is left in place but no longer linked.
   Bump the `?v=` number in `index.html` whenever the file behind it changes, otherwise returning visitors keep the stale copy. Bump `app.js` too if you edited JS, not just the CSS.
   **Always `grep` the current `?v=` value before writing the `sed` pattern.** A chain of `sed 's|v=74|v=75|'` commands silently no-opped because `index.html` was still on `v=71`, and `sed -i ''` prints nothing on a miss, so it looked like it worked. Verify afterwards with `grep -on 'style\.css?v=[0-9]*' index.html` and by curling the served file and grepping for the new rule.
@@ -32,8 +32,8 @@
 | --- | --- | --- |
 | Desktop | `> 820px` (i.e. 821px+) | default rules — plus one narrow block at `style.css:214` holding only `.lightbox-img` |
 | Tablet | `max-width:820px` | `style.css:278` |
-| Phone | `max-width:480px` | `style.css:335` |
-| Small phone | `max-width:399px` | `style.css:380` |
+| Phone | `max-width:480px` | `style.css:336` |
+| Small phone | `max-width:399px` | `style.css:381` |
 
 Re-derive these line numbers with `grep -n "^@media" style.css` — they drift on every edit.
 
@@ -86,8 +86,7 @@ Re-derive these line numbers with `grep -n "^@media" style.css` — they drift o
 - Ambient rain is **denser** on mobile: `dense = isTouchDevice || isNarrow()` → count `W/16` instead of `W/(22*dpr)`, bigger radius (×1.25), higher alpha (0.22 base), faster fall (`vy` 0.7 base).
 - Hero: `height:auto; min-height:0`, so the hero is content-driven. `margin-top` is still `150px` here (only the `max-width:480px` rule lowers it to `100px`).
 - Hero content: `padding:120px 24px 80px`, `margin-bottom:0` (desktop's `300px` negative pull is gone).
-- 3D head (400px–820px): centred via `left:50%; transform:translateX(-50%)`, `top:calc(8vh - 120px)`, `width/height:min(72vw,620px)`, `opacity:1`.
-  - There used to be a second, earlier `@media (max-width:820px)` block overriding this to `92vw`; it was removed as dead code. If you ever re-add a head rule, only the one inside the single `max-width:820px` block matters.
+- 3D head: **hidden** at 820px and below (`.head3d{display:none}` in this block). It is a desktop-only element — see the restored-behaviour note in the Stack section. There used to be a centred `min(72vw,620px)` rule here between `d62809e` and 04.12.2026; do not reintroduce it unless the user asks, and if you do, also raise the JS loader gate in `index.html` back above 399 or the head will never load.
 - Gallery: 2 columns, `gap:10px` (and `gap:8px` at `max-width:480px`).
 - Studio: single column (`grid-template-columns:1fr`, gap 40px), visual is `position:static` with `clip-path:none`.
 - Nav: `.nav-links` hidden, hamburger shown, `.nav-sound{margin-left:0}`.
@@ -102,11 +101,11 @@ Re-derive these line numbers with `grep -n "^@media" style.css` — they drift o
 - `.contact-mail` font-size `clamp(1.2rem,7vw,2rem)`, `.contact-tg` `margin-top:18px`.
 - The close button draws its own X with `::before`/`::after` in `var(--blood)`. Its text content is deliberately empty — only `aria-label="Close"` is kept, because a literal `&times;` glyph gets centred by the button box and lands inside the drawn X as a double cross. The `max-width:480px` rule sets `width/height:48px` and `top:12px` for touch — but no `right`, the horizontal position comes from `placeNav()`.
 - Footer becomes a centred vertical stack, `padding:28px 16px`, `gap:28px`.
-- The 3D head is still visible here (72vw) — it only disappears below 400px.
+- The 3D head is hidden here as well — it is desktop-only (821px+).
 
-## Small phone (399px and below) — `style.css:380`
+## Small phone (399px and below) — `style.css:381`
 
-- `.head3d{display:none}` — the 3D head is completely removed, not just shrunk.
+- The `.head3d{display:none}` rule lives in the 820px block now, so this block no longer repeats it. The 3D head is completely absent on every width ≤820px, not just shrunk.
 - `.work{position:relative; z-index:1}` — lifts the gallery above the bleeding hero background. Redundant now that the same rule lives in the 820px block, but harmless and it documents *why* the lift is needed.
 - **There is no `.hero::before` rule in this block any more.** It used to carry a lighter treatment of its own (55% black, `60%` fade stop, `30% 30%` position, `260% auto` zoom, `bottom:-47px`) that was tuned for the old landscape photo. With the portrait mobile photo the user asked for the treatment to match the main page, so everything is inherited from the 820px block, which itself mirrors the base rule. Do not reintroduce per-breakpoint hero values here.
 
@@ -147,7 +146,7 @@ Re-derive these line numbers with `grep -n "^@media" style.css` — they drift o
 - Run `node --check head3d.bundle.js`.
 - Sanity-check the CSS braces: `python3 -c "s=open('style.css').read(); print(s.count('{')==s.count('}'))"`.
 - Local preview: `http://127.0.0.1:4173`.
-- Check 4 widths in Chrome: 821px+ (desktop), 400–820px (tablet), exactly 480px, and 399px/400px — the 399/400 pair is the sensitive edge because the head appears/disappears there.
+- Check 4 widths in Chrome: 821px+ (desktop), 400–820px (tablet), exactly 480px, and 399px/400px. The head appears/disappears at the 820/821 boundary — verify `display` and the presence of `.head3d canvas` on both sides, and that `head3d.bundle.js` is not requested at ≤820px.
 - There is no build step and no unit tests. Everything above was verified by driving headless Chrome over CDP with throwaway scripts in `/var/folders/f0/…/T/opencode/`: `fit2.mjs`/`fit3.mjs` (hero background-size/position per width), `bleed.mjs` (hero/work geometry and `elementFromPoint` hit-testing), `seam.mjs` (real pixel sampling across the photo's bottom cut, includes a small zlib + manual PNG unfilter decoder), `burger.mjs` (hamburger → X state). They are scratch files and are not part of the repo; rewrite them if you need them again.
 - **When driving that harness, wait for `document.querySelectorAll('.edit-card').length > 0` before clicking anything.** A fixed `wait(2000)` is not enough on a cold profile — `app.js` has not executed yet, so `getElementById('navHamburger').click()` silently did nothing and the probe read white bars. It looked like a CSS bug and was not one. (The head GLB is no longer a multi-MB synchronous base64 line, so the head itself no longer adds to that delay.)
 - Known leftovers, harmless: `data-split` appears on 5 headings but no JS or CSS reads it; the `data-letters-drift` mention in an `app.js` comment is stale (the real selector is `.letters-drift`); `blockquote` and `h1` are styled as bare element selectors.
