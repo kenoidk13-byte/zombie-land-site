@@ -20,7 +20,7 @@
 - Fonts: Inter 400–900 + IBM Plex Mono 400/500, from Google Fonts.
 - Theme is hard-locked dark (`<html data-theme="dark">`); the toggle was removed from `app.js`.
 - Photos are all 768×1376 (vertical), WebP `-q 76 -sharp_yuv -m 6` (~114 KB each, PSNR 40–42 dB vs the 1440×2880 originals). `images/hero-background.webp` is 2000×1117.
-- Cache-busting: `style.css?v=101`, `app.js?v=47`, `favicon.ico?v=2`, `favicon.png?v=2`, `head3d.data.js?v=2`, `head3d.bundle.js?v=8`, `head-zombie.glb?v=2`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`, gallery photos `images/z01..z24.webp?v=2` (version baked into `srcOf()` in `app.js`, so the lightbox and the grid always share the same URL).
+- Cache-busting: `style.css?v=102`, `app.js?v=47`, `favicon.ico?v=2`, `favicon.png?v=2`, `head3d.data.js?v=2`, `head3d.bundle.js?v=8`, `head-zombie.glb?v=2`, `images/hero-background.webp?v=5`, `images/hero-background-mobile.webp?v=1`, gallery photos `images/z01..z24.webp?v=2` (version baked into `srcOf()` in `app.js`, so the lightbox and the grid always share the same URL).
 - Favicon (04.12.2026): regenerated from `~/Desktop/20261204_093357_UTC_0-Photoroom copy.png` (1195×1195 transparent cut-out). Recipe: cover-fit the cut-out into a 1024² square over `#0d0d10`, mask with a rounded rect of radius `47/256` (same radius as before), then downscale to `favicon.png` (256) and build `favicon.ico` (16/32/48/64) from the same master. `favicon.svg` is left in place but no longer linked.
   Bump the `?v=` number in `index.html` whenever the file behind it changes, otherwise returning visitors keep the stale copy. Bump `app.js` too if you edited JS, not just the CSS.
   **Always `grep` the current `?v=` value before writing the `sed` pattern.** A chain of `sed 's|v=74|v=75|'` commands silently no-opped because `index.html` was still on `v=71`, and `sed -i ''` prints nothing on a miss, so it looked like it worked. Verify afterwards with `grep -on 'style\.css?v=[0-9]*' index.html` and by curling the served file and grepping for the new rule.
@@ -30,10 +30,10 @@
 
 | Tier | Query | Purpose |
 | --- | --- | --- |
-| Desktop | `> 820px` (i.e. 821px+) | default rules — plus one narrow block at `style.css:212` holding only `.lightbox-img` |
-| Tablet | `max-width:820px` | `style.css:276` |
-| Phone | `max-width:480px` | `style.css:333` |
-| Small phone | `max-width:399px` | `style.css:378` |
+| Desktop | `> 820px` (i.e. 821px+) | default rules — plus one narrow block at `style.css:214` holding only `.lightbox-img` |
+| Tablet | `max-width:820px` | `style.css:278` |
+| Phone | `max-width:480px` | `style.css:335` |
+| Small phone | `max-width:399px` | `style.css:380` |
 
 Re-derive these line numbers with `grep -n "^@media" style.css` — they drift on every edit.
 
@@ -56,11 +56,11 @@ Re-derive these line numbers with `grep -n "^@media" style.css` — they drift o
   - The **desktop** rule is untouched: landscape asset, three layers, `cover,cover,cover`, `center top`. Do not change it.
   - **The user is emphatic that "desktop" means desktop only.** When a change is requested for 821px+, it goes in a `min-width:821px` block; the base rule and every `max-width` rule stay untouched. I got this wrong several times by styling the hero on mobile unasked. Note `filter` is inherited by narrower widths from the base rule, so desktop-only styling must be scoped in a `min-width` block, never added to the base declaration.
 - 3D head (`.head3d`): `right:calc(4vw - 80px)`, `top:-180px`, `width/height:min(89vw,1138px)`, `z-index:1`, `pointer-events:none`.
-  - Canvas: forced to 100%/100%, `filter:contrast(1.2) saturate(1.05) brightness(.62)`. The head is kept opaque (`opacity:1`); muting is done with the filter only (saturation/brightness/contrast lowered 01.12.2026, brightness nudged up 02.12.2026).
+  - Canvas: forced to 100%/100%, `filter:contrast(1.18) saturate(.62) brightness(.52)` (current values — see the Colour entry below for the full history). The head is kept opaque (`opacity:1`); muting is done with the filter only.
 - **Lighting is deliberate, not a studio default, and it is colour-neutral**: one white key (`0xffffff`, 1.4) from the upper left at `(3.2,4.4,4.2)`, a weak white fill (`0xffffff`, 0.16) from the right at `(-4.5,-1.2,3.2)`, a white rim (`0xffffff`, 1.35) from behind at `(-2.4,3.3,-5.2)`, white bounce 0.1, white ambient 0.035, `RoomEnvironment` IBL at `env = 0.3`, `ACESFilmicToneMapping`, exposure 1.0. Flat front lighting (the previous 1.55 key / 0.28 fill) is what made the sculpture read as a grey blob.
   - **No light carries a colour any more.** Until 04.12.2026 the key was warm (`0xfff1e0`) and the rim was orange (`0xff8a5c`, 2.1) — that dyed the face and put an orange halo on the silhouette. The user asked "тёплое убери, сделай оригинальный цвет": all four lights + ambient are now `0xffffff` and the rim came down to 1.35 so it sculpts the edge without glowing. Do not reintroduce tints; any warm rim here gets reported as "тёплое".
 - **Mouse parallax is clamped to ±14° yaw / ±9° pitch** (`targetRot.y = nx * 0.25`, `.x = ny * 0.15`); at the old ±34° a head this large looked like it was swivelling away from the viewer.
-- **Colour: the model's own colour, untouched.** `.head3d canvas` is `filter:contrast(1.18) saturate(.7) brightness(.46)` — the model keeps its own skin colour, pulled back 30 % at the user's request ("убери 30 процентов коричневого"), and only the exposure is dialled down so the bust sits on the black hero. On 04.12.2026 the user asked for "чуточку светлее", so brightness went `.42 → .46`; keep the same saturation. Measured at `.42`: luma 57.9, mean RGB 66/56/52, saturation 21.5 % (was 28.9 % / 71/56/50 at `saturate(1)`; the R−B warmth gap drops 31 %, which is the "brown" being asked about).
+- **Colour: the model's own colour, touched only lightly.** `.head3d canvas` is `filter:contrast(1.18) saturate(.62) brightness(.52)` — the model keeps its own skin colour, pulled back a little, with a lower exposure so the bust sits on the black hero. On 04.12.2026 the user asked for "чуточку светлее" (brightness `.42 → .46`), then "посветлее и убери слегка коричневое слегка" (brightness `.46 → .52`, saturation `.7 → .62`). A/B measurement on the rendered head at 1440×900: luma 94.7 → 97.7, mean saturation 26.0 % → 24.4 %, R−B warmth 37.5 → 34.8. Measured at `.42` / `saturate(.7)`: luma 57.9, mean RGB 66/56/52, saturation 21.5 % (was 28.9 % / 71/56/50 at `saturate(1)`; the R−B warmth gap drops 31 %, which is the "brown" being asked about).
   - History, so it is not repeated: the old head was grey (13.7% mean saturation, RGB 79/71/67), and on 04.12.2026 the user asked "подгони по цвету", so the new head was desaturated hard (`saturate(.38)`, then `.45`) to hit those numbers. The user then asked "зачем ты обесцветил" — they did NOT mean "make it grey like the old one", they meant "make it look right". Do not desaturate the head again; the warm skin tone is the point.
   - Measure the head with: screenshot with `#head3d` visible, again with it `visibility:hidden`, diff the two (mask = head only), average the **on** image inside the mask.
   - Changing the filter means bumping `style.css?v=` in `index.html`. **The head must stay coloured, but colourless-looking tints are rejected.** On 04.12.2026, inside a few minutes, the user said "по цвету подогнать к текстуре сайта" → `grayscale(1) sepia(.2)` was rejected ("убери такое явное коричневое") → `grayscale(1)` was rejected too ("цвет то зачем весь убрал?)"). So: no sepia, no warm cast, **and no full desaturation**. The current setting is the model's own colour with neutral white lights; `saturate(.7)` is the current value and about as far as muting should go (21.5 % vs 28.9 % saturation); below that it starts reading as grey again.
@@ -104,7 +104,7 @@ Re-derive these line numbers with `grep -n "^@media" style.css` — they drift o
 - Footer becomes a centred vertical stack, `padding:28px 16px`, `gap:28px`.
 - The 3D head is still visible here (72vw) — it only disappears below 400px.
 
-## Small phone (399px and below) — `style.css:371`
+## Small phone (399px and below) — `style.css:380`
 
 - `.head3d{display:none}` — the 3D head is completely removed, not just shrunk.
 - `.work{position:relative; z-index:1}` — lifts the gallery above the bleeding hero background. Redundant now that the same rule lives in the 820px block, but harmless and it documents *why* the lift is needed.
