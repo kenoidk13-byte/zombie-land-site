@@ -74,7 +74,7 @@
     a.className = 'card edit-card';
     a.href = '#work';
     a.innerHTML = `
-      <img src="${srcOf(i)}" alt="Zombie ${i + 1}" loading="lazy" />
+      <img src="${srcOf(i)}" alt="${titles[i]}" loading="lazy" decoding="async" />
     `;
     grid.appendChild(a);
     gallery.push({ src: srcOf(i), alt: titles[i] });
@@ -179,6 +179,14 @@
         raf = 0;
         running = false;
         canvas.style.opacity = '0';
+        // Free the backing store. Keeping one full-size canvas per card alive after a
+        // hover pass costs ~100 MB on a Retina display for no visible benefit — the
+        // next hover re-samples the image.
+        canvas.width = 0;
+        canvas.height = 0;
+        src.width = 0;
+        src.height = 0;
+        ready = false;
       };
 
       const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; running = false; };
@@ -188,7 +196,7 @@
       card.addEventListener('mouseleave', leave);
       card.addEventListener('blur', leave);
       card.addEventListener('touchstart', stop, { passive: true });
-      window.addEventListener('resize', () => { if (!running) sample(); });
+      window.addEventListener('resize', () => { if (canvas.width && !running) sample(); });
     });
   }
 
@@ -298,6 +306,7 @@
     let mx = -999, my = -999, acc = 0;
     const drops = [];
     const MAX = 160;
+    let needsClear = false;
 
     const size = () => {
       W = cv.width = Math.max(1, Math.round(window.innerWidth * dpr));
@@ -344,6 +353,16 @@
     };
 
     const draw = () => {
+      // Nothing on screen and nothing to erase: skip the full-viewport clear that
+      // would otherwise run every frame for the whole session.
+      if (!drops.length) {
+        if (!needsClear) return;
+        cx.setTransform(1, 0, 0, 1, 0, 0);
+        cx.clearRect(0, 0, W, H);
+        needsClear = false;
+        return;
+      }
+      needsClear = true;
       cx.setTransform(1, 0, 0, 1, 0, 0);
       cx.clearRect(0, 0, W, H);
       const t = performance.now() * 0.001;
