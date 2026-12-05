@@ -151,7 +151,7 @@ h1,.section-title,.studio-col h4{animation:title-wobble 9s ease-in-out infinite}
 .cursor-blood{position:fixed;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.9}
 
 /* Studio */
-.studio-body{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:start}
+.studio-body{display:grid;grid-template-columns:1.1fr 1fr;gap:60px;align-items:center}
 .studio-text{display:flex;flex-direction:column;justify-content:center}
 .studio-visual{position:sticky;top:100px;overflow:hidden;border-radius:2px}
 .studio-visual img{filter:saturate(.8);transition:transform 1s;display:block;width:100%;height:auto}
