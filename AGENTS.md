@@ -149,7 +149,7 @@ Re-derive these line numbers with `grep -n "^@media" style.css` — they drift o
 - Check 4 widths in Chrome: 821px+ (desktop), 400–820px (tablet), exactly 480px, and 399px/400px. The head appears/disappears at the 820/821 boundary — verify `display` and the presence of `.head3d canvas` on both sides, and that `head3d.bundle.js` is not requested at ≤820px.
 - There is no build step and no unit tests. Everything above was verified by driving headless Chrome over CDP with throwaway scripts in `/var/folders/f0/…/T/opencode/`: `fit2.mjs`/`fit3.mjs` (hero background-size/position per width), `bleed.mjs` (hero/work geometry and `elementFromPoint` hit-testing), `seam.mjs` (real pixel sampling across the photo's bottom cut, includes a small zlib + manual PNG unfilter decoder), `burger.mjs` (hamburger → X state). They are scratch files and are not part of the repo; rewrite them if you need them again.
 - **When driving that harness, wait for `document.querySelectorAll('.edit-card').length > 0` before clicking anything.** A fixed `wait(2000)` is not enough on a cold profile — `app.js` has not executed yet, so `getElementById('navHamburger').click()` silently did nothing and the probe read white bars. It looked like a CSS bug and was not one. (The head GLB is no longer a multi-MB synchronous base64 line, so the head itself no longer adds to that delay.)
-- Known leftovers, harmless: `data-split` appears on 5 headings but no JS or CSS reads it; the `data-letters-drift` mention in an `app.js` comment is stale (the real selector is `.letters-drift`); `blockquote` and `h1` are styled as bare element selectors.
+- Known leftovers, harmless: `blockquote` and `h1` are styled as bare element selectors.
 
 ## Git
 

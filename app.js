@@ -33,9 +33,10 @@
     bgMusic.volume = 0.12; // barely audible
     soundBtn.addEventListener('click', () => {
       if (bgMusic.paused) {
-        bgMusic.play();
-        soundBtn.classList.add('playing');
-        soundIcon.textContent = '\u23F8';
+        bgMusic.play().then(() => {
+          soundBtn.classList.add('playing');
+          soundIcon.textContent = '\u23F8';
+        }).catch(() => {});
       } else {
         bgMusic.pause();
         soundBtn.classList.remove('playing');
@@ -70,13 +71,14 @@
   const gallery = [];
 
   for (let i = 0; i < IMG_COUNT; i++) {
-    const a = document.createElement('a');
-    a.className = 'card edit-card';
-    a.href = '#work';
-    a.innerHTML = `
-      <img src="${srcOf(i)}" alt="${titles[i]}" loading="lazy" decoding="async" />
+    const btn = document.createElement('button');
+    btn.type = 'button';
+    btn.className = 'card edit-card';
+    btn.setAttribute('aria-label', `Open photo: ${titles[i]}`);
+    btn.innerHTML = `
+      <img src="${srcOf(i)}" alt="" loading="lazy" decoding="async" />
     `;
-    grid.appendChild(a);
+    grid.appendChild(btn);
     gallery.push({ src: srcOf(i), alt: titles[i] });
   }
 
@@ -643,7 +645,7 @@
     else if (e.key === 'ArrowRight') step(1);
   });
 
-  // Slow chaotic per-letter drift on [data-letters-drift] headings
+  // Slow chaotic per-letter drift on .letters-drift headings
   document.querySelectorAll('.letters-drift').forEach((el) => {
     const wrap = (node) => {
       const t = node.textContent;
