@@ -275,27 +275,30 @@ blockquote .blood{color:var(--blood)}
 /* ========== RESPONSIVE ========== */
 
 /* Laptop (MacBook widths) — scoped so large desktop/iMac base stays unchanged */
-@media (min-width:821px) and (max-width:1536px){
+@media (min-width:821px) and (max-width:1700px){
   .nav{padding:20px 32px}
   .hero{margin-top:120px;min-height:82vh}
-  .hero-content{padding:0 48px 170px;margin-bottom:160px}
-  .hero-title{font-size:clamp(3.2rem,9.5vw,9.4rem)}
-  .head3d{right:0;top:-110px;width:min(66vw,820px);height:min(66vw,820px)}
-  .work,.studio,.quote,.contact{padding:100px 48px}
-  .section-title{font-size:clamp(2.4rem,6.8vw,6.2rem)}
-  .studio-body{gap:44px}
-  .quote{margin-top:-40px}
+  .hero-content{max-width:1180px;margin:0 auto 140px;padding:0 44px 150px}
+  .hero-title{font-size:clamp(3.1rem,8.6vw,8.8rem)}
+  .hero-foot{margin-top:44px}
+  .head3d{right:0;top:-100px;width:min(58vw,760px);height:min(58vw,760px)}
+  .work,.studio,.quote,.contact{max-width:1180px;margin-left:auto;margin-right:auto;padding:96px 44px}
+  .quote{margin-top:-30px;padding-top:0}
+  .section-title{font-size:clamp(2.4rem,6.2vw,5.8rem)}
+  .studio-body{gap:40px}
+  .footer{padding:36px 44px}
 }
 
-@media (min-width:821px) and (max-width:1280px){
+@media (min-width:821px) and (max-width:1366px){
   .nav{padding:20px 28px}
   .hero{margin-top:100px;min-height:76vh}
-  .hero-content{padding:0 36px 140px;margin-bottom:100px}
-  .hero-title{font-size:clamp(2.9rem,9vw,7.8rem)}
-  .head3d{right:-10px;top:-80px;width:min(60vw,660px);height:min(60vw,660px)}
-  .work,.studio,.quote,.contact{padding:84px 36px}
-  .section-title{font-size:clamp(2.2rem,6.4vw,5.2rem)}
-  .quote{margin-top:0}
+  .hero-content{max-width:1080px;margin:0 auto 90px;padding:0 36px 120px}
+  .hero-title{font-size:clamp(2.8rem,8.8vw,7.2rem)}
+  .head3d{right:-10px;top:-80px;width:min(56vw,620px);height:min(56vw,620px)}
+  .work,.studio,.quote,.contact{max-width:1080px;padding:84px 36px}
+  .quote{margin-top:0;padding-top:0}
+  .section-title{font-size:clamp(2.2rem,6vw,5rem)}
+  .footer{padding:32px 36px}
 }
 
 /* Tablet (820px and below) */
