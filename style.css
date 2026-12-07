@@ -276,7 +276,7 @@ blockquote .blood{color:var(--blood)}
 
 /* Laptop (MacBook widths) — scoped so large desktop/iMac base stays unchanged */
 @media (min-width:821px) and (max-width:1700px){
-  .nav{padding:20px 32px}
+  .nav{padding:20px 44px}
   .hero{margin-top:120px;min-height:82vh}
   .hero-content{max-width:1180px;margin:0 auto 140px;padding:0 44px 150px}
   .hero-title{font-size:clamp(3.1rem,8.6vw,8.8rem)}
@@ -290,7 +290,7 @@ blockquote .blood{color:var(--blood)}
 }
 
 @media (min-width:821px) and (max-width:1366px){
-  .nav{padding:20px 28px}
+  .nav{padding:20px 36px}
   .hero{margin-top:100px;min-height:76vh}
   .hero-content{max-width:1080px;margin:0 auto 90px;padding:0 36px 120px}
   .hero-title{font-size:clamp(2.8rem,8.8vw,7.2rem)}
