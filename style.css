@@ -274,19 +274,31 @@ blockquote .blood{color:var(--blood)}
 
 /* ========== RESPONSIVE ========== */
 
-/* Laptop / small desktop */
-@media (max-width:1360px){
-  .nav{padding:22px 40px}
-  .hero{margin-top:110px;min-height:78vh}
-  .hero-content{padding:0 40px 140px;margin-bottom:80px}
-  .hero-title{font-size:clamp(3rem,9.8vw,9.2rem)}
-  .head3d{right:0;top:-90px;width:min(64vw,760px);height:min(64vw,760px)}
-  .work,.studio,.contact{padding:96px 40px}
-  .quote{padding:0 40px 96px}
-  .footer{padding:40px 40px}
-  .section-title{font-size:clamp(2.4rem,7vw,6.2rem)}
+/* Laptop / small desktop (covers MacBook Air/Pro widths) */
+@media (max-width:1600px){
+  .nav{padding:22px 44px}
+  .hero{margin-top:110px;min-height:76vh}
+  .hero-content{max-width:1280px;padding:0 44px 140px;margin:0 auto 70px}
+  .hero-title{font-size:clamp(3rem,8.8vw,8.8rem)}
+  .hero-foot{margin-top:44px}
+  .head3d{right:-10px;top:-90px;width:min(58vw,760px);height:min(58vw,760px)}
+  .work,.studio,.contact{max-width:1280px;padding:96px 44px}
+  .quote{max-width:1280px;padding:0 44px 96px}
+  .footer{padding:38px 44px}
+  .section-title{font-size:clamp(2.4rem,6.4vw,6rem)}
   .studio-body{gap:40px}
-  .contact-mail{font-size:clamp(1.5rem,4vw,3.4rem)}
+  .contact-mail{font-size:clamp(1.5rem,3.8vw,3.4rem)}
+}
+
+@media (max-width:1280px){
+  .nav{padding:20px 32px}
+  .hero-content{max-width:1120px;padding:0 32px 120px;margin:0 auto 50px}
+  .hero-title{font-size:clamp(2.8rem,8.8vw,7.4rem)}
+  .head3d{right:-20px;top:-70px;width:min(58vw,620px);height:min(58vw,620px)}
+  .work,.studio,.contact{max-width:1120px;padding:84px 32px}
+  .quote{max-width:1120px;padding:0 32px 80px}
+  .footer{padding:34px 32px}
+  .section-title{font-size:clamp(2.2rem,6.2vw,5rem)}
 }
 
 @media (max-width:1100px){
