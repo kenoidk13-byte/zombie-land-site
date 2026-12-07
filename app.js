@@ -447,7 +447,7 @@
       const isCard = el.classList.contains('card');
       const d = parseFloat(isCard ? el.dataset.stagger : el.dataset.revealDelay) || 0;
       el.style.transition = isCard
-        ? 'opacity .4s ease-out, transform .52s cubic-bezier(.22,.9,.32,1)'
+        ? 'opacity .5s ease-out, transform .68s cubic-bezier(.22,.85,.3,1)'
         : 'opacity 2.1s cubic-bezier(.19,.7,.22,1), transform 2.3s cubic-bezier(.19,.7,.22,1), filter 2.1s ease';
       el.style.transitionDelay = d + 's';
       el.style.opacity = '1';
@@ -455,15 +455,33 @@
       el.style.filter = isCard ? 'none' : 'blur(0)';
       io.unobserve(el);
     });
-  }, { threshold: 0.01, rootMargin: '0px 0px 180px 0px' });
+  }, { threshold: 0.01, rootMargin: '0px' });
 
   // Start downloading/decoding a preview ~600px before its card scrolls in, so the
   // fade reveals a ready photo instead of a black box.
+  // Decoding is queued two-at-a-time in idle time: decoding a batch of AVIF photos in
+  // one frame is what causes the remaining scroll hitches.
+  const warmQueue = [];
+  let warmScheduled = false;
+  const scheduleWarm = () => {
+    if (warmScheduled) return;
+    warmScheduled = true;
+    if (window.requestIdleCallback) requestIdleCallback(pumpWarm, { timeout: 600 });
+    else setTimeout(pumpWarm, 90);
+  };
+  const pumpWarm = () => {
+    warmScheduled = false;
+    for (let i = 0; i < 2 && warmQueue.length; i++) {
+      const im = warmQueue.shift();
+      if (im && im.decode) im.decode().catch(() => {});
+    }
+    if (warmQueue.length) scheduleWarm();
+  };
   const warmIO = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
       if (!e.isIntersecting) return;
       const img = e.target.querySelector('img');
-      if (img && img.decode) img.decode().catch(() => {});
+      if (img) { warmQueue.push(img); scheduleWarm(); }
       warmIO.unobserve(e.target);
     });
   }, { rootMargin: '600px 0px 600px 0px' });
@@ -472,10 +490,10 @@
   document.querySelectorAll('.hero-kicker, .hero-title, .hero-foot, .section-head, .section-title, blockquote, .quote-author, .card, .studio-col, .studio-visual, .contact-mail').forEach((el, i) => {
     const isCard = el.classList.contains('card');
     el.style.opacity = '0';
-    el.style.transform = `translateY(${isCard ? 26 : 80}px)`;
+    el.style.transform = `translateY(${isCard ? (window.innerWidth <= 820 ? 40 : 72) : 80}px)`;
     if (!isCard) el.style.filter = 'blur(.6px)';
     if (isCard) {
-      el.dataset.stagger = ((cardIdx % 3) * 0.06).toFixed(2);
+      el.dataset.stagger = ((cardIdx % 3) * 0.07).toFixed(2);
       cardIdx++;
       warmIO.observe(el);
     } else {
