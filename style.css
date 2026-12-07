@@ -278,23 +278,16 @@ blockquote .blood{color:var(--blood)}
 @media (min-width:821px) and (max-width:1700px){
   .nav{padding:20px 44px}
   .hero{margin-top:120px;min-height:82vh}
-  .hero-content{
-    --col: min(1180px, calc(100vw - 88px));
-    max-width:var(--col);
-    margin:0 auto 140px;
-    padding:0 44px 150px;
-  }
-  .hero-kicker{margin-bottom:20px}
-  .hero-title{font-size:clamp(3.1rem,8.6vw,8.8rem);line-height:.9}
+  .hero-content{--col:min(1180px, calc(100vw - 88px));max-width:var(--col);margin:0 auto 140px;padding:0 44px 150px}
+  .hero-title{font-size:clamp(3.1rem,8.6vw,8.8rem)}
   .hero-foot{margin-top:44px}
-  .hero-sub{max-width:420px}
-  /* Anchor to content column and scale with it so text/head keep proportions on resize */
+  /* Anchor head to same content column and scale with column width to keep proportions stable */
   .head3d{
-    --col: min(1180px, calc(100vw - 88px));
+    --col:min(1180px, calc(100vw - 88px));
     right: calc((100vw - var(--col)) / 2 - 10px);
     top:-100px;
-    width:min(calc(var(--col) * 0.62), 760px);
-    height:min(calc(var(--col) * 0.62), 760px);
+    width: calc(var(--col) * 0.64);
+    height: calc(var(--col) * 0.64);
   }
   .work,.studio,.quote,.contact{max-width:min(1180px, calc(100vw - 88px));margin-left:auto;margin-right:auto;padding:96px 44px}
   .quote{margin-top:-30px;padding-top:0}
@@ -306,19 +299,14 @@ blockquote .blood{color:var(--blood)}
 @media (min-width:821px) and (max-width:1366px){
   .nav{padding:20px 36px}
   .hero{margin-top:100px;min-height:76vh}
-  .hero-content{
-    --col: min(1080px, calc(100vw - 72px));
-    max-width:var(--col);
-    margin:0 auto 90px;
-    padding:0 36px 120px;
-  }
+  .hero-content{--col:min(1080px, calc(100vw - 72px));max-width:var(--col);margin:0 auto 90px;padding:0 36px 120px}
   .hero-title{font-size:clamp(2.8rem,8.8vw,7.2rem)}
   .head3d{
-    --col: min(1080px, calc(100vw - 72px));
+    --col:min(1080px, calc(100vw - 72px));
     right: calc((100vw - var(--col)) / 2 - 10px);
     top:-80px;
-    width:min(calc(var(--col) * 0.60), 620px);
-    height:min(calc(var(--col) * 0.60), 620px);
+    width: calc(var(--col) * 0.60);
+    height: calc(var(--col) * 0.60);
   }
   .work,.studio,.quote,.contact{max-width:min(1080px, calc(100vw - 72px));padding:84px 36px}
   .quote{margin-top:0;padding-top:0}
