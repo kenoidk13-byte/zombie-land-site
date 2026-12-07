@@ -418,30 +418,32 @@ const TUNE = {
       const base = modelLoadProgress * 0.7 + (pageLoaded ? 0.3 : 0);
       // keep some progress moving while page loads so transition feels alive
       const elapsed = (ts - startMs) / 1000;
-      const ambient = Math.min(0.6, elapsed * 0.10);
-      effectiveTarget = pageLoaded ? 1 : Math.min(0.85, Math.max(base, ambient));
+      const ambient = Math.min(0.55, elapsed * 0.08);
+      effectiveTarget = pageLoaded ? 1 : Math.min(0.9, Math.max(base, ambient));
     }
-    // Slower, smoother easing to avoid jumps
-    const speed = effectiveTarget > displayProgress ? 0.55 : 0.35;
+    // When fully loaded, converge quickly to 100% and finish (no extra spinning).
+    const speed = effectiveTarget >= 1 ? 2.4 : (effectiveTarget > displayProgress ? 0.55 : 0.35);
     displayProgress += (effectiveTarget - displayProgress) * Math.min(1, dt * speed);
     if (Math.abs(effectiveTarget - displayProgress) < 0.0008) displayProgress = effectiveTarget;
     displayProgress = clamp01(displayProgress);
 
     // Extra smoothing for visuals (removes micro-jumps from progress updates)
     if (typeof window.__preloaderVisualP !== 'number') window.__preloaderVisualP = 0;
-    window.__preloaderVisualP += (displayProgress - window.__preloaderVisualP) * Math.min(1, dt * 1.4);
+    const visualSpeed = (modelReady && pageLoaded) ? 3.2 : 1.4;
+    window.__preloaderVisualP += (displayProgress - window.__preloaderVisualP) * Math.min(1, dt * visualSpeed);
     const visualP = window.__preloaderVisualP;
 
     // Smooth the line fill separately a bit more
     if (typeof window.__preloaderLineP !== 'number') window.__preloaderLineP = 0;
-    window.__preloaderLineP += (visualP - window.__preloaderLineP) * Math.min(1, dt * 1.2);
+    const lineSpeed = (modelReady && pageLoaded) ? 2.6 : 1.2;
+    window.__preloaderLineP += (visualP - window.__preloaderLineP) * Math.min(1, dt * lineSpeed);
     updateProgressUI(window.__preloaderLineP);
 
     // Drive visuals: head is already formed as particles, rotates around Y.
-    // As loading completes it transitions from particles to solid "living" head.
+    // 0% -> particles, 100% -> fully "living" solid head.
     const p = visualP;
-    const solidIn = smoothstep(0.35, 0.995, p);      // very soft fade-in
-    const particlesOut = 1 - smoothstep(0.55, 1.0, p); // long soft fade-out
+    const solidIn = smoothstep(0.25, 0.98, p);      // solid appears progressively
+    const particlesOut = 1 - smoothstep(0.55, 1.0, p); // particles fade out by 100%
 
     if (pointsMat) {
       pointsMat.uniforms.uProgress.value = 1.0; // fully formed, no scatter/assembly
@@ -452,36 +454,31 @@ const TUNE = {
       m.opacity = solidIn;
     }
 
-    // Rotate around Y axis continuously
-    autoY += dt * 0.65; // radians per second
-    if (points) { points.rotation.y = autoY; points.rotation.x = 0; }
-    if (solid) { solid.rotation.y = autoY; solid.rotation.x = 0; }
+    // Rotate around Y axis continuously (stop once finished/loading-complete handoff starts)
+    if (!finishing) {
+      autoY += dt * 0.65; // radians per second
+      if (points) { points.rotation.y = autoY; points.rotation.x = 0; }
+      if (solid) { solid.rotation.y = autoY; solid.rotation.x = 0; }
+    }
 
     renderer.render(scene, camera);
 
-    // Finish when fully loaded and visually complete
-    if (!finishing && modelReady && pageLoaded && displayProgress >= 0.999) {
+    // Finish as soon as loading is complete and visuals reached 100%.
+    if (!finishing && modelReady && pageLoaded && displayProgress >= 0.995 && visualP >= 0.995) {
       finishing = true;
       finishStart = ts;
       updateProgressUI(1);
       if (pointsMat) { pointsMat.uniforms.uProgress.value = 1; pointsMat.uniforms.uAlpha.value = 0; }
       for (const m of solidMaterials) m.opacity = 1;
-    }
-
-    if (finishing) {
-      const tDone = (ts - finishStart) / 1000;
-      if (tDone > 0.45) {
-        overlay.classList.add('preloader--hidden');
-        // allow the CSS transition to finish, then stop rendering
-        setTimeout(() => {
-          done = true;
-          if (raf) cancelAnimationFrame(raf);
-          renderer.dispose();
-          overlay.style.display = 'none';
-          document.body.classList.remove('is-preloading');
-        }, 700);
-        // keep rendering during fade-out
-      }
+      // Hide immediately (no extra "already loaded" spinning).
+      overlay.classList.add('preloader--hidden');
+      setTimeout(() => {
+        done = true;
+        if (raf) cancelAnimationFrame(raf);
+        renderer.dispose();
+        overlay.style.display = 'none';
+        document.body.classList.remove('is-preloading');
+      }, 700);
     }
 
     raf = requestAnimationFrame(frame);
