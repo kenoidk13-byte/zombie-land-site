@@ -418,32 +418,32 @@ const TUNE = {
       const base = modelLoadProgress * 0.7 + (pageLoaded ? 0.3 : 0);
       // keep some progress moving while page loads so transition feels alive
       const elapsed = (ts - startMs) / 1000;
-      const ambient = Math.min(0.55, elapsed * 0.08);
+      const ambient = Math.min(0.55, elapsed * 0.06);
       effectiveTarget = pageLoaded ? 1 : Math.min(0.9, Math.max(base, ambient));
     }
-    // When fully loaded, converge quickly to 100% and finish (no extra spinning).
-    const speed = effectiveTarget >= 1 ? 2.4 : (effectiveTarget > displayProgress ? 0.55 : 0.35);
+    // When fully loaded, converge to 100% smoothly (no extra spinning after 100%).
+    const speed = effectiveTarget >= 1 ? 1.2 : (effectiveTarget > displayProgress ? 0.42 : 0.28);
     displayProgress += (effectiveTarget - displayProgress) * Math.min(1, dt * speed);
     if (Math.abs(effectiveTarget - displayProgress) < 0.0008) displayProgress = effectiveTarget;
     displayProgress = clamp01(displayProgress);
 
     // Extra smoothing for visuals (removes micro-jumps from progress updates)
     if (typeof window.__preloaderVisualP !== 'number') window.__preloaderVisualP = 0;
-    const visualSpeed = (modelReady && pageLoaded) ? 3.2 : 1.4;
+    const visualSpeed = (modelReady && pageLoaded) ? 1.6 : 1.1;
     window.__preloaderVisualP += (displayProgress - window.__preloaderVisualP) * Math.min(1, dt * visualSpeed);
     const visualP = window.__preloaderVisualP;
 
     // Smooth the line fill separately a bit more
     if (typeof window.__preloaderLineP !== 'number') window.__preloaderLineP = 0;
-    const lineSpeed = (modelReady && pageLoaded) ? 2.6 : 1.2;
+    const lineSpeed = (modelReady && pageLoaded) ? 1.4 : 0.9;
     window.__preloaderLineP += (visualP - window.__preloaderLineP) * Math.min(1, dt * lineSpeed);
     updateProgressUI(window.__preloaderLineP);
 
     // Drive visuals: head is already formed as particles, rotates around Y.
     // 0% -> particles, 100% -> fully "living" solid head.
     const p = visualP;
-    const solidIn = smoothstep(0.25, 0.98, p);      // solid appears progressively
-    const particlesOut = 1 - smoothstep(0.55, 1.0, p); // particles fade out by 100%
+    const solidIn = smoothstep(0.2, 1.0, p);        // solid appears progressively
+    const particlesOut = 1 - smoothstep(0.45, 1.0, p); // particles fade out by 100%
 
     if (pointsMat) {
       pointsMat.uniforms.uProgress.value = 1.0; // fully formed, no scatter/assembly
