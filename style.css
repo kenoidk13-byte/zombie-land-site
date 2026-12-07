@@ -371,7 +371,7 @@ blockquote .blood{color:var(--blood)}
   .edit-grid{grid-template-columns:repeat(2,1fr);gap:10px}
   .studio-body{grid-template-columns:1fr;gap:40px}
   .studio-visual{position:static}
-  .studio{padding:56px 24px 40px;margin-top:10px}
+  .studio{padding:56px 24px 40px;margin-top:-20px}
   .studio .section-head{margin-top:0;margin-bottom:40px}
   .studio-col p{line-height:1.7}
 
