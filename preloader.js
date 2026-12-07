@@ -19,10 +19,11 @@ import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 import { RoomEnvironment } from 'three/examples/jsm/environments/RoomEnvironment.js';
 
+const IS_MOBILE = window.matchMedia && window.matchMedia('(max-width: 820px)').matches;
 const TUNE = {
-  pointSize: 2.4,
+  pointSize: IS_MOBILE ? 2.8 : 2.4,
   scatter: 3.2,
-  fit: 0.3, // 3x smaller than the original 0.9
+  fit: IS_MOBILE ? 0.6 : 0.3, // mobile 2x bigger than desktop preloader
 };
 
 (function initPreloader() {
