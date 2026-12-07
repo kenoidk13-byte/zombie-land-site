@@ -447,7 +447,7 @@
       const isCard = el.classList.contains('card');
       const d = parseFloat(isCard ? el.dataset.stagger : el.dataset.revealDelay) || 0;
       el.style.transition = isCard
-        ? 'opacity .5s ease-out, transform .68s cubic-bezier(.22,.85,.3,1)'
+        ? 'opacity .8s ease-out, transform 1.1s cubic-bezier(.22,.85,.3,1)'
         : 'opacity 2.1s cubic-bezier(.19,.7,.22,1), transform 2.3s cubic-bezier(.19,.7,.22,1), filter 2.1s ease';
       el.style.transitionDelay = d + 's';
       el.style.opacity = '1';
@@ -490,10 +490,10 @@
   document.querySelectorAll('.hero-kicker, .hero-title, .hero-foot, .section-head, .section-title, blockquote, .quote-author, .card, .studio-col, .studio-visual, .contact-mail').forEach((el, i) => {
     const isCard = el.classList.contains('card');
     el.style.opacity = '0';
-    el.style.transform = `translateY(${isCard ? (window.innerWidth <= 820 ? 40 : 72) : 80}px)`;
+    el.style.transform = `translateY(${isCard ? (window.innerWidth <= 820 ? 52 : 94) : 80}px)`;
     if (!isCard) el.style.filter = 'blur(.6px)';
     if (isCard) {
-      el.dataset.stagger = ((cardIdx % 3) * 0.07).toFixed(2);
+      el.dataset.stagger = ((cardIdx % 3) * 0.1).toFixed(2);
       cardIdx++;
       warmIO.observe(el);
     } else {
