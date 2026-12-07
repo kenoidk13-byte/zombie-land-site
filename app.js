@@ -67,7 +67,15 @@
   grid.className = 'edit-grid';
   stage.appendChild(grid);
 
-  const srcSmOf = (i) => `images/sm/z${String(i + 1).padStart(2, '0')}-480.webp`;
+  // The grid used to ship one 480w preview and let retina screens fall back to the
+  // 768w full-size file (110-145 KB each). AVIF at the same visual quality is roughly
+  // half the bytes, and three tiers (360/480/768) mean every screen picks the file it
+  // actually needs instead of always reaching for the biggest one.
+  const stemOf = (i) => `z${String(i + 1).padStart(2, '0')}`;
+  const avifAt = (i, w) => `images/sm/${stemOf(i)}-${w}.avif`;
+  const avifFull = (i) => `images/avif/${stemOf(i)}-768.avif`;
+  const webpAt = (i, w) => `images/sm/${stemOf(i)}-${w}.webp`;
+  const SIZES = '(max-width: 480px) 46vw, (max-width: 820px) 47vw, (max-width: 1440px) 31vw, 444px';
 
   // ordered list of gallery items, used by the lightbox to page between photos
   const gallery = [];
@@ -80,7 +88,11 @@
     const eager = i < 3 ? 'eager' : 'lazy';
     const fetchPrio = i < 3 ? 'high' : 'low';
     btn.innerHTML = `
-      <img src="${srcSmOf(i)}" srcset="${srcSmOf(i)} 480w, ${srcOf(i)} 768w" sizes="(max-width: 480px) 46vw, (max-width: 820px) 47vw, (max-width: 1440px) 31vw, 444px" alt="" width="768" height="1376" loading="${eager}" fetchpriority="${fetchPrio}" decoding="async" />
+      <picture>
+        <source type="image/avif" media="(max-width: 480px)" srcset="${avifAt(i, 360)} 360w, ${avifAt(i, 480)} 480w" sizes="46vw" />
+        <source type="image/avif" srcset="${avifAt(i, 360)} 360w, ${avifAt(i, 480)} 480w, ${avifFull(i)} 768w" sizes="${SIZES}" />
+        <img src="${webpAt(i, 480)}" srcset="${webpAt(i, 360)} 360w, ${webpAt(i, 480)} 480w, ${srcOf(i)} 768w" sizes="${SIZES}" alt="" width="768" height="1376" loading="${eager}" fetchpriority="${fetchPrio}" decoding="async" data-full="${srcOf(i)}" />
+      </picture>
     `;
     grid.appendChild(btn);
     gallery.push({ src: srcOf(i), alt: titles[i] });
@@ -110,20 +122,19 @@
       let raf = 0, running = false;
       let p = 0, startT = 0, ready = false;
 
-      // Ensure the full-res image is used for hover distortion (grid uses smaller src for speed).
-      const fullSrc = img.currentSrc || img.src;
+      // Full-res copy for the hover distortion. It is kept in a detached Image instead
+      // of being written back into the grid <img>: a <picture> with a matching <source>
+      // ignores img.src, so swapping src no longer changes what is on screen.
+      const fullSrc = img.dataset.full || img.currentSrc || img.src;
+      let fullImg = null;
       const ensureFull = () => new Promise((resolve) => {
-        if (img.__fullReady && img.naturalWidth) return resolve(true);
-        const target = (fullSrc.includes('/sm/') ? fullSrc.replace('/sm/', '/').replace('-480.webp', '.webp') : fullSrc).replace('/sm/', '/');
-        if (!target || img.src === target && img.complete && img.naturalWidth) { img.__fullReady = true; return resolve(true); }
+        if (fullImg && fullImg.naturalWidth) return resolve(true);
+        if (!fullSrc) return resolve(false);
         const hi = new Image();
         hi.decoding = 'async';
-        hi.onload = () => {
-          try { img.src = target; img.removeAttribute('srcset'); img.sizes = ''; img.__fullReady = true; } catch (e) {}
-          resolve(true);
-        };
+        hi.onload = () => { fullImg = hi; resolve(true); };
         hi.onerror = () => resolve(false);
-        hi.src = target;
+        hi.src = fullSrc;
       });
 
       const measure = () => {
@@ -136,15 +147,16 @@
 
       const sample = () => {
         measure();
-        if (!img.complete || !img.naturalWidth) { ready = false; return false; }
+        const source = (fullImg && fullImg.naturalWidth) ? fullImg : img;
+        if (!source.complete || !source.naturalWidth) { ready = false; return false; }
         sctx.setTransform(1, 0, 0, 1, 0, 0);
         sctx.clearRect(0, 0, src.width, src.height);
-        const ir = img.naturalWidth / img.naturalHeight;
+        const ir = source.naturalWidth / source.naturalHeight;
         const cr = src.width / src.height;
         let dw = src.width, dh = src.height, dx = 0, dy = 0;
         if (ir > cr) { dw = src.height * ir; dh = src.height; dx = (src.width - dw) / 2; }
         else { dw = src.width; dh = src.width / ir; dy = (src.height - dh) / 2; }
-        sctx.drawImage(img, dx, dy, dw, dh);
+        sctx.drawImage(source, dx, dy, dw, dh);
         ready = true;
         return true;
       };
@@ -196,7 +208,7 @@
           canvas.style.opacity = '1';
           raf = requestAnimationFrame(tick);
         };
-        if (img.__fullReady) { start(); return; }
+        if (fullImg && fullImg.naturalWidth) { start(); return; }
         ensureFull().then(() => { if (card.matches(':hover') || card.matches(':focus-within')) start(); });
       };
 
@@ -441,7 +453,7 @@
   const hidden = (el) => {
     el.style.opacity = '0';
     el.style.transform = 'translateY(80px)';
-    el.style.filter = 'blur(2px)';
+    el.style.filter = 'blur(.6px)';
   };
   let cardIdx = 0;
   document.querySelectorAll('.hero-kicker, .hero-title, .hero-foot, .section-head, .section-title, blockquote, .quote-author, .card, .studio-col, .studio-visual, .contact-mail').forEach((el, i) => {
