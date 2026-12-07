@@ -278,11 +278,18 @@ blockquote .blood{color:var(--blood)}
 @media (min-width:821px) and (max-width:1700px){
   .nav{padding:20px 44px}
   .hero{margin-top:120px;min-height:82vh}
-  .hero-content{max-width:1180px;margin:0 auto 140px;padding:0 44px 150px}
-  .hero-title{font-size:clamp(3.1rem,8.6vw,8.8rem)}
-  .hero-foot{margin-top:44px}
-  /* Anchor head to the same centered content column as the text (not viewport edge),
-     and scale from that column so text/head proportions stay stable on resize. */
+  .hero-content{
+    --col:min(1180px, calc(100vw - 88px));
+    max-width:var(--col);
+    margin:0 auto 140px;
+    padding:0 44px 150px;
+  }
+  .hero-kicker{margin-bottom:20px}
+  .hero-title{font-size:clamp(3.1rem,8.6vw,8.8rem);line-height:.9}
+  .hero-foot{margin-top:44px;gap:24px}
+  .hero-sub{max-width:420px}
+  /* Head anchored to the same content column as text (not viewport edge),
+     and sized from that column so text/head keep proportions on resize. */
   .head3d{
     --col:min(1180px, calc(100vw - 88px));
     right: calc((100vw - var(--col)) / 2 - 10px);
@@ -290,7 +297,7 @@ blockquote .blood{color:var(--blood)}
     width: calc(var(--col) * 0.64);
     height: calc(var(--col) * 0.64);
   }
-  .work,.studio,.quote,.contact{max-width:1180px;margin-left:auto;margin-right:auto;padding:96px 44px}
+  .work,.studio,.quote,.contact{max-width:min(1180px, calc(100vw - 88px));margin-left:auto;margin-right:auto;padding:96px 44px}
   .quote{margin-top:-30px;padding-top:0}
   .section-title{font-size:clamp(2.4rem,6.2vw,5.8rem)}
   .studio-body{gap:40px}
@@ -300,8 +307,14 @@ blockquote .blood{color:var(--blood)}
 @media (min-width:821px) and (max-width:1366px){
   .nav{padding:20px 36px}
   .hero{margin-top:100px;min-height:76vh}
-  .hero-content{max-width:1080px;margin:0 auto 90px;padding:0 36px 120px}
+  .hero-content{
+    --col:min(1080px, calc(100vw - 72px));
+    max-width:var(--col);
+    margin:0 auto 90px;
+    padding:0 36px 120px;
+  }
   .hero-title{font-size:clamp(2.8rem,8.8vw,7.2rem)}
+  .hero-foot{margin-top:36px;gap:20px}
   .head3d{
     --col:min(1080px, calc(100vw - 72px));
     right: calc((100vw - var(--col)) / 2 - 10px);
@@ -309,7 +322,7 @@ blockquote .blood{color:var(--blood)}
     width: calc(var(--col) * 0.60);
     height: calc(var(--col) * 0.60);
   }
-  .work,.studio,.quote,.contact{max-width:1080px;padding:84px 36px}
+  .work,.studio,.quote,.contact{max-width:min(1080px, calc(100vw - 72px));padding:84px 36px}
   .quote{margin-top:0;padding-top:0}
   .section-title{font-size:clamp(2.2rem,6vw,5rem)}
   .footer{padding:32px 36px}
