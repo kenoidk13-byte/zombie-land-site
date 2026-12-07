@@ -295,8 +295,10 @@ blockquote .blood{color:var(--blood)}
     --col:min(1180px, calc(100vw - 88px));
     right: calc((100vw - var(--col)) / 2 - 30px);
     top: calc(var(--col) * -0.085);
-    width: calc(var(--col) * 0.64);
-    height: calc(var(--col) * 0.64);
+    /* MacBook only: head is 20% larger than the shared proportion (0.64 -> 0.768).
+       The iMac/desktop band above 1700px and mobile keep the original size. */
+    width: calc(var(--col) * 0.768);
+    height: calc(var(--col) * 0.768);
   }
   .work,.studio,.quote,.contact{max-width:min(1180px, calc(100vw - 88px));margin-left:auto;margin-right:auto;padding:96px 44px}
   .work{padding-bottom:0}
@@ -323,8 +325,9 @@ blockquote .blood{color:var(--blood)}
     --col:min(1080px, calc(100vw - 72px));
     right: calc((100vw - var(--col)) / 2 - 30px);
     top: calc(var(--col) * -0.074);
-    width: calc(var(--col) * 0.60);
-    height: calc(var(--col) * 0.60);
+    /* MacBook only: 20% larger than the shared proportion (0.60 -> 0.72). */
+    width: calc(var(--col) * 0.72);
+    height: calc(var(--col) * 0.72);
   }
   .work,.studio,.quote,.contact{max-width:min(1080px, calc(100vw - 72px));padding:84px 36px}
   .work{padding-bottom:0}
