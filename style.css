@@ -371,7 +371,7 @@ blockquote .blood{color:var(--blood)}
   .edit-grid{grid-template-columns:repeat(2,1fr);gap:10px}
   .studio-body{grid-template-columns:1fr;gap:40px}
   .studio-visual{position:static}
-  .studio{padding:56px 24px 40px;margin-top:-20px}
+  .studio{padding:56px 24px 40px;margin-top:-10px}
   .studio .section-head{margin-top:0;margin-bottom:40px}
   .studio-col p{line-height:1.7}
 
@@ -406,7 +406,7 @@ blockquote .blood{color:var(--blood)}
   .scroll-hint{display:none}
 
   .work{padding:10px 16px 44px}
-  .studio{padding:16px 16px 40px}
+  .studio{padding:16px 16px 40px;margin-top:-10px}
   .contact{padding:26px 16px 48px}
   .section-head{margin-bottom:32px}
   .studio .section-head{margin-top:-80px}
