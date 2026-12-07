@@ -67,6 +67,8 @@
   grid.className = 'edit-grid';
   stage.appendChild(grid);
 
+  const srcSmOf = (i) => `images/sm/z${String(i + 1).padStart(2, '0')}-480.webp`;
+
   // ordered list of gallery items, used by the lightbox to page between photos
   const gallery = [];
 
@@ -75,8 +77,10 @@
     btn.type = 'button';
     btn.className = 'card edit-card';
     btn.setAttribute('aria-label', `Open photo: ${titles[i]}`);
+    const eager = i < 3 ? 'eager' : 'lazy';
+    const fetchPrio = i < 3 ? 'high' : 'low';
     btn.innerHTML = `
-      <img src="${srcOf(i)}" alt="" loading="lazy" decoding="async" />
+      <img src="${srcSmOf(i)}" srcset="${srcSmOf(i)} 480w, ${srcOf(i)} 768w" sizes="(max-width: 480px) 46vw, (max-width: 820px) 47vw, (max-width: 1440px) 31vw, 444px" alt="" width="768" height="1376" loading="${eager}" fetchpriority="${fetchPrio}" decoding="async" />
     `;
     grid.appendChild(btn);
     gallery.push({ src: srcOf(i), alt: titles[i] });
@@ -105,6 +109,22 @@
       const sctx = src.getContext('2d');
       let raf = 0, running = false;
       let p = 0, startT = 0, ready = false;
+
+      // Ensure the full-res image is used for hover distortion (grid uses smaller src for speed).
+      const fullSrc = img.currentSrc || img.src;
+      const ensureFull = () => new Promise((resolve) => {
+        if (img.__fullReady && img.naturalWidth) return resolve(true);
+        const target = (fullSrc.includes('/sm/') ? fullSrc.replace('/sm/', '/').replace('-480.webp', '.webp') : fullSrc).replace('/sm/', '/');
+        if (!target || img.src === target && img.complete && img.naturalWidth) { img.__fullReady = true; return resolve(true); }
+        const hi = new Image();
+        hi.decoding = 'async';
+        hi.onload = () => {
+          try { img.src = target; img.removeAttribute('srcset'); img.sizes = ''; img.__fullReady = true; } catch (e) {}
+          resolve(true);
+        };
+        hi.onerror = () => resolve(false);
+        hi.src = target;
+      });
 
       const measure = () => {
         const r = card.getBoundingClientRect();
@@ -166,14 +186,18 @@
       };
 
       const enter = (now) => {
-        if (!ready) sample();
-        if (!ready) return;
-        stop();
-        running = true;
-        p = 0;
-        startT = now;
-        canvas.style.opacity = '1';
-        raf = requestAnimationFrame(tick);
+        const start = () => {
+          if (!ready) sample();
+          if (!ready) return;
+          stop();
+          running = true;
+          p = 0;
+          startT = now;
+          canvas.style.opacity = '1';
+          raf = requestAnimationFrame(tick);
+        };
+        if (img.__fullReady) { start(); return; }
+        ensureFull().then(() => { if (card.matches(':hover') || card.matches(':focus-within')) start(); });
       };
 
       const leave = () => {
