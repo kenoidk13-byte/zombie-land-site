@@ -113,7 +113,7 @@ h1,.section-title,.studio-col h4{animation:title-wobble 9s ease-in-out infinite}
 .scroll-hint{color:var(--muted)}
 
 /* 3D hero head */
-.head3d{position:absolute;right:clamp(-20px, 4vw, 40px);top:-120px;width:min(78vw,960px);height:min(78vw,960px);z-index:1;pointer-events:none;opacity:1}
+.head3d{position:absolute;right:calc(clamp(-20px, 4vw, 40px) + 50px);top:-140px;width:min(86vw,1056px);height:min(86vw,1056px);z-index:1;pointer-events:none;opacity:1}
 /* The head keeps the model's own skin colour: the scene uses neutral white lights,
    and the canvas is only gently desaturated with a lower exposure so the bust sits
    on the black hero. On 04.12.2026 the user asked for it "посветлее и слегка убрать
