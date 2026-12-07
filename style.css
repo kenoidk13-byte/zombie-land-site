@@ -126,7 +126,7 @@ h1,.section-title,.studio-col h4{animation:title-wobble 9s ease-in-out infinite}
 /* Sections */
 .work,.studio,.quote,.contact{max-width:1440px;margin:0 auto;padding:120px 40px}
 .work{padding-bottom:24px}
-.studio{margin-top:100px;padding-top:0}
+.studio{margin-top:140px;padding-top:0}
 .quote{margin-top:-80px}
 .section-head{margin-bottom:70px}
 .studio .section-head{margin-top:0;margin-bottom:56px}
