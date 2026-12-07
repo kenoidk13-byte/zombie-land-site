@@ -297,6 +297,8 @@ blockquote .blood{color:var(--blood)}
     height: calc(var(--col) * 0.64);
   }
   .work,.studio,.quote,.contact{max-width:min(1180px, calc(100vw - 88px));margin-left:auto;margin-right:auto;padding:96px 44px}
+  .work{padding-bottom:48px}
+  .studio{margin-top:0;padding-top:32px}
   .quote{margin-top:-30px;padding-top:0}
   .section-title{font-size:clamp(2.4rem,6.2vw,5.8rem)}
   .studio-body{gap:40px}
@@ -322,6 +324,8 @@ blockquote .blood{color:var(--blood)}
     height: calc(var(--col) * 0.60);
   }
   .work,.studio,.quote,.contact{max-width:min(1080px, calc(100vw - 72px));padding:84px 36px}
+  .work{padding-bottom:40px}
+  .studio{margin-top:0;padding-top:24px}
   .quote{margin-top:0;padding-top:0}
   .section-title{font-size:clamp(2.2rem,6vw,5rem)}
   .footer{padding:32px 36px}
