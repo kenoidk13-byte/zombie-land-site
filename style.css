@@ -284,7 +284,13 @@ blockquote .blood{color:var(--blood)}
   .hero-foot{margin-top:clamp(26px,3vw,44px);gap:clamp(16px,2.2vw,30px)}
   .hero-sub{max-width:min(420px,32vw);font-size:clamp(.8rem,.86vw,.93rem);line-height:1.7}
   .scroll-hint{font-size:clamp(.58rem,.62vw,.68rem)}
-  .head3d{right:clamp(-8px,1vw,24px);top:clamp(-96px,-5.8vw,-60px);width:min(52vw,740px);height:min(52vw,740px)}
+  /* Anchor head to the same content column so text/head proportions stay stable on resize */
+  .head3d{
+    right: calc((100vw - min(1180px, calc(100vw - 56px))) / 2 - clamp(10px, 1.8vw, 34px));
+    top: clamp(-96px,-5.8vw,-60px);
+    width:min(52vw,740px);
+    height:min(52vw,740px);
+  }
   .work,.studio,.quote,.contact{max-width:min(1180px, calc(100vw - 56px));margin-left:auto;margin-right:auto;padding:clamp(68px,6.5vw,96px) clamp(24px,2.8vw,44px)}
   .quote{margin-top:-24px;padding-top:0}
   .section-head{margin-bottom:clamp(36px,4vw,70px)}
@@ -294,15 +300,21 @@ blockquote .blood{color:var(--blood)}
 }
 
 @media (min-width:821px) and (max-width:1366px){
-  .nav{padding:18px 28px}
-  .hero{margin-top:96px;min-height:76vh}
-  .hero-content{max-width:min(1080px, calc(100vw - 48px));margin:0 auto 72px;padding:0 28px 108px}
-  .hero-title{font-size:clamp(2.7rem,7.1vw,7rem)}
-  .head3d{right:0;top:-72px;width:min(50vw,600px);height:min(50vw,600px)}
-  .work,.studio,.quote,.contact{max-width:min(1080px, calc(100vw - 48px));padding:72px 28px}
+  .nav{padding:18px clamp(20px,2.4vw,28px)}
+  .hero{margin-top:clamp(84px,7vw,96px);min-height:76vh}
+  .hero-content{max-width:min(1080px, calc(100vw - 48px));margin:0 auto clamp(52px,6vw,72px);padding:0 clamp(20px,2.4vw,28px) clamp(84px,8vw,108px)}
+  .hero-title{font-size:clamp(2.5rem,7.1vw,7rem)}
+  .hero-sub{max-width:min(380px,34vw)}
+  .head3d{
+    right: calc((100vw - min(1080px, calc(100vw - 48px))) / 2 - clamp(0px, 1vw, 20px));
+    top: clamp(-78px,-5.8vw,-56px);
+    width:min(50vw,600px);
+    height:min(50vw,600px);
+  }
+  .work,.studio,.quote,.contact{max-width:min(1080px, calc(100vw - 48px));padding:clamp(56px,6vw,72px) clamp(20px,2.4vw,28px)}
   .quote{margin-top:0;padding-top:0}
   .section-title{font-size:clamp(2rem,5.2vw,5rem)}
-  .footer{padding:30px 28px}
+  .footer{padding:28px clamp(20px,2.4vw,28px)}
 }
 
 /* Tablet (820px and below) */
