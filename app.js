@@ -435,31 +435,52 @@
     return {};
   })();
 
-  // Scroll reveal — smooth fade + rise + blur
+  // Scroll reveal.
+  // Photos used to fade in over 2.3s behind a blur filter, and the stagger grew with
+  // the card's index in the whole grid (0.12s x 23 = 2.8s before the last cards even
+  // started) — that is what made the gallery feel like it was crawling. Cards now get
+  // a short, filter-free fade, staggered per row instead of per grid.
   const io = new IntersectionObserver((entries) => {
     entries.forEach((e) => {
-      if (e.isIntersecting) {
-        const d = e.target.style.transitionDelay || '0s';
-        e.target.style.transition = 'opacity 2.1s cubic-bezier(.19,.7,.22,1), transform 2.3s cubic-bezier(.19,.7,.22,1), filter 2.1s ease';
-        e.target.style.transitionDelay = d;
-        e.target.style.opacity = '1';
-        e.target.style.transform = '';
-        e.target.style.filter = 'blur(0)';
-        io.unobserve(e.target);
-      }
+      if (!e.isIntersecting) return;
+      const el = e.target;
+      const isCard = el.classList.contains('card');
+      const d = parseFloat(isCard ? el.dataset.stagger : el.dataset.revealDelay) || 0;
+      el.style.transition = isCard
+        ? 'opacity .4s ease-out, transform .52s cubic-bezier(.22,.9,.32,1)'
+        : 'opacity 2.1s cubic-bezier(.19,.7,.22,1), transform 2.3s cubic-bezier(.19,.7,.22,1), filter 2.1s ease';
+      el.style.transitionDelay = d + 's';
+      el.style.opacity = '1';
+      el.style.transform = isCard ? 'translate3d(0,0,0)' : '';
+      el.style.filter = isCard ? 'none' : 'blur(0)';
+      io.unobserve(el);
     });
-  }, { threshold: 0.06, rootMargin: '0px 0px 30px 0px' });
+  }, { threshold: 0.01, rootMargin: '0px 0px 180px 0px' });
 
-  const hidden = (el) => {
-    el.style.opacity = '0';
-    el.style.transform = 'translateY(80px)';
-    el.style.filter = 'blur(.6px)';
-  };
+  // Start downloading/decoding a preview ~600px before its card scrolls in, so the
+  // fade reveals a ready photo instead of a black box.
+  const warmIO = new IntersectionObserver((entries) => {
+    entries.forEach((e) => {
+      if (!e.isIntersecting) return;
+      const img = e.target.querySelector('img');
+      if (img && img.decode) img.decode().catch(() => {});
+      warmIO.unobserve(e.target);
+    });
+  }, { rootMargin: '600px 0px 600px 0px' });
+
   let cardIdx = 0;
   document.querySelectorAll('.hero-kicker, .hero-title, .hero-foot, .section-head, .section-title, blockquote, .quote-author, .card, .studio-col, .studio-visual, .contact-mail').forEach((el, i) => {
-    hidden(el);
-    el.style.transitionDelay = (el.classList.contains('card') ? cardIdx * 0.12 : (i % 4) * 0.07) + 's';
-    if (el.classList.contains('card')) cardIdx++;
+    const isCard = el.classList.contains('card');
+    el.style.opacity = '0';
+    el.style.transform = `translateY(${isCard ? 26 : 80}px)`;
+    if (!isCard) el.style.filter = 'blur(.6px)';
+    if (isCard) {
+      el.dataset.stagger = ((cardIdx % 3) * 0.06).toFixed(2);
+      cardIdx++;
+      warmIO.observe(el);
+    } else {
+      el.dataset.revealDelay = ((i % 4) * 0.07).toFixed(2);
+    }
     io.observe(el);
   });
 
