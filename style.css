@@ -282,7 +282,7 @@ blockquote .blood{color:var(--blood)}
     --col:min(1180px, calc(100vw - 88px));
     max-width:var(--col);
     margin:0 auto 140px;
-    padding:0 44px 150px;
+    padding:0 44px 200px;
   }
   .hero-kicker{margin-bottom:20px}
   /* Scale title from the same column as the head so text/head proportions stay locked */
@@ -291,7 +291,7 @@ blockquote .blood{color:var(--blood)}
   .hero-sub{max-width:420px}
   .head3d{
     --col:min(1180px, calc(100vw - 88px));
-    right: calc((100vw - var(--col)) / 2 - 10px);
+    right: calc((100vw - var(--col)) / 2 - 30px);
     top: calc(var(--col) * -0.085);
     width: calc(var(--col) * 0.64);
     height: calc(var(--col) * 0.64);
@@ -310,13 +310,13 @@ blockquote .blood{color:var(--blood)}
     --col:min(1080px, calc(100vw - 72px));
     max-width:var(--col);
     margin:0 auto 90px;
-    padding:0 36px 120px;
+    padding:0 36px 170px;
   }
   .hero-title{font-size:clamp(2.8rem, calc(var(--col) * 0.108), 7.2rem);line-height:.9}
   .hero-foot{margin-top:36px;gap:20px}
   .head3d{
     --col:min(1080px, calc(100vw - 72px));
-    right: calc((100vw - var(--col)) / 2 - 10px);
+    right: calc((100vw - var(--col)) / 2 - 30px);
     top: calc(var(--col) * -0.074);
     width: calc(var(--col) * 0.60);
     height: calc(var(--col) * 0.60);
