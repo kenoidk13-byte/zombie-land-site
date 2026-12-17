@@ -127,16 +127,19 @@
       // of being written back into the grid <img>: a <picture> with a matching <source>
       // ignores img.src, so swapping src no longer changes what is on screen.
       const fullSrc = img.dataset.full || img.currentSrc || img.src;
-      let fullImg = null;
-      const ensureFull = () => new Promise((resolve) => {
-        if (fullImg && fullImg.naturalWidth) return resolve(true);
-        if (!fullSrc) return resolve(false);
-        const hi = new Image();
-        hi.decoding = 'async';
-        hi.onload = () => { fullImg = hi; resolve(true); };
-        hi.onerror = () => resolve(false);
-        hi.src = fullSrc;
-      });
+      let fullImg = null, fullLoading = false;
+      const ensureFull = () => {
+        if (fullImg && fullImg.naturalWidth) return Promise.resolve(true);
+        if (!fullSrc || fullLoading) return Promise.resolve(false);
+        fullLoading = true;
+        return new Promise((resolve) => {
+          const hi = new Image();
+          hi.decoding = 'async';
+          hi.onload = () => { fullImg = hi; fullLoading = false; resolve(true); };
+          hi.onerror = () => { fullLoading = false; resolve(false); };
+          hi.src = fullSrc;
+        });
+      };
 
       const measure = () => {
         const r = card.getBoundingClientRect();
@@ -198,19 +201,33 @@
         }
       };
 
-      const enter = (now) => {
-        const start = () => {
-          if (!ready) sample();
-          if (!ready) return;
-          stop();
-          running = true;
-          p = 0;
-          startT = now;
-          canvas.style.opacity = '1';
-          raf = requestAnimationFrame(tick);
-        };
-        if (fullImg && fullImg.naturalWidth) { start(); return; }
-        ensureFull().then(() => { if (card.matches(':hover') || card.matches(':focus-within')) start(); });
+      const enter = () => {
+        // A lazy card may not have its grid image yet; that load is unavoidable, but
+        // the timer must start when the effect actually starts, not at mouseenter.
+        if (!(img.complete && img.naturalWidth)) {
+          img.addEventListener('load', () => {
+            if (card.matches(':hover') || card.matches(':focus-within')) enter();
+          }, { once: true });
+          return;
+        }
+        // Start from the image already shown in the grid — waiting for the full-res
+        // copy used to delay the effect by the whole download and left startT so far
+        // in the past that the first frame was already the last one (zero amplitude).
+        if (!ready && !sample()) return;
+        stop();
+        running = true;
+        p = 0;
+        startT = performance.now();
+        canvas.style.opacity = '1';
+        raf = requestAnimationFrame(tick);
+        // Swap in the sharper full-res copy in the background, without holding the
+        // animation. If it lands after the run, the next hover picks it up.
+        if (!(fullImg && fullImg.naturalWidth)) {
+          ensureFull().then(() => {
+            if (fullImg && fullImg.naturalWidth && running) sample();
+            else ready = false;
+          });
+        }
       };
 
       const leave = () => {
@@ -230,8 +247,8 @@
 
       const stop = () => { if (raf) cancelAnimationFrame(raf); raf = 0; running = false; };
 
-      card.addEventListener('mouseenter', (e) => enter(e.timeStamp));
-      card.addEventListener('focus', (e) => enter(e.timeStamp));
+      card.addEventListener('mouseenter', enter);
+      card.addEventListener('focus', enter);
       card.addEventListener('mouseleave', leave);
       card.addEventListener('blur', leave);
       card.addEventListener('touchstart', stop, { passive: true });
