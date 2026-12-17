@@ -53,6 +53,7 @@
 
   // Editorial grid — photos of varying sizes
   const IMG_COUNT = 24;
+  const GALLERY_V = 3;
   const titles = [
     'Feeding Hour', 'First Bite', 'The Hollow Ones', 'Patient Zero', 'Night of the Dead',
     'Rot & Rebirth', 'The Crawl', 'Empty Streets', 'Last Standing', 'The Bridge',
@@ -60,7 +61,7 @@
     'Bone Parade', 'The Procession', 'Grave Bloom', 'Carnival of Flesh', 'Silent Choir',
     'Dust & Teeth', 'Second Death', 'The Watchers', 'Mouth of Night'
   ];
-  const srcOf = (i) => `images/z${String(i + 1).padStart(2, '0')}.webp?v=2`;
+  const srcOf = (i) => `images/z${String(i + 1).padStart(2, '0')}.webp?v=${GALLERY_V}`;
 
   const stage = $('#editStage');
   const grid = document.createElement('div');
@@ -72,9 +73,9 @@
   // half the bytes, and three tiers (360/480/768) mean every screen picks the file it
   // actually needs instead of always reaching for the biggest one.
   const stemOf = (i) => `z${String(i + 1).padStart(2, '0')}`;
-  const avifAt = (i, w) => `images/sm/${stemOf(i)}-${w}.avif`;
-  const avifFull = (i) => `images/avif/${stemOf(i)}-768.avif`;
-  const webpAt = (i, w) => `images/sm/${stemOf(i)}-${w}.webp`;
+  const avifAt = (i, w) => `images/sm/${stemOf(i)}-${w}.avif?v=${GALLERY_V}`;
+  const avifFull = (i) => `images/avif/${stemOf(i)}-768.avif?v=${GALLERY_V}`;
+  const webpAt = (i, w) => `images/sm/${stemOf(i)}-${w}.webp?v=${GALLERY_V}`;
   const SIZES = '(max-width: 480px) 46vw, (max-width: 820px) 47vw, (max-width: 1440px) 31vw, 444px';
 
   // ordered list of gallery items, used by the lightbox to page between photos
